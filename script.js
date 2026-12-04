@@ -45,6 +45,46 @@ const QUIZ_TOPICS = [
         ],
         correctIndex: 1,
         explanation: "The 1fr unit distributes available space equally across the 3 columns."
+      },
+      {
+        question: "Which CSS property controls how an element is positioned relative to the viewport when scrolling?",
+        options: ["position: absolute", "position: relative", "position: fixed", "position: static"],
+        correctIndex: 2,
+        explanation: "position: fixed pins an element relative to the browser viewport even as the page scrolls."
+      },
+      {
+        question: "What is the purpose of the CSS 'box-sizing: border-box' rule?",
+        options: [
+          "Removes all margins around an element",
+          "Includes padding and border inside the declared width and height",
+          "Forces elements to render as inline-block",
+          "Clips overflowing content inside the border"
+        ],
+        correctIndex: 1,
+        explanation: "border-box ensures width and height include content, padding, and border, making layouts predictable."
+      },
+      {
+        question: "Which HTML5 element should wrap the primary navigation links of a page?",
+        options: ["<header>", "<nav>", "<aside>", "<menu>"],
+        correctIndex: 1,
+        explanation: "<nav> semantically identifies a section of major navigation links for browsers and assistive tech."
+      },
+      {
+        question: "Which CSS pseudo-class applies styles when a keyboard user tabs onto an interactive element?",
+        options: [":hover", ":active", ":focus-visible", ":checked"],
+        correctIndex: 2,
+        explanation: ":focus-visible targets keyboard focus indicators without triggering on routine mouse clicks."
+      },
+      {
+        question: "What does the CSS 'z-index' property require on an element to take effect?",
+        options: [
+          "A display value of block",
+          "A position value other than static (or flex/grid item)",
+          "An explicit width and height",
+          "An overflow: hidden declaration"
+        ],
+        correctIndex: 1,
+        explanation: "z-index only applies to positioned elements (relative, absolute, fixed, sticky) or flex/grid children."
       }
     ]
   },
@@ -88,6 +128,40 @@ const QUIZ_TOPICS = [
         options: ["innerHTML", "outerHTML", "textContent", "insertAdjacentHTML"],
         correctIndex: 2,
         explanation: "textContent treats the value as plain text, preventing unintended HTML injection."
+      },
+      {
+        question: "What does event.preventDefault() do inside a form submit listener?",
+        options: [
+          "Stops the browser from reloading or submitting the form by default",
+          "Deletes all input values in the form",
+          "Stops CSS animations on the page",
+          "Prevents future event listeners from being attached"
+        ],
+        correctIndex: 0,
+        explanation: "preventDefault() cancels the browser's default action (such as page navigation on form submit)."
+      },
+      {
+        question: "Which Array method returns the first element that satisfies a predicate function?",
+        options: ["filter()", "some()", "find()", "includes()"],
+        correctIndex: 2,
+        explanation: "find() returns the first matching element, or undefined if none match."
+      },
+      {
+        question: "What is the difference between '==' and '===' in JavaScript?",
+        options: [
+          "=== checks both value and type without coercion",
+          "== is faster than ===",
+          "=== only works on numbers",
+          "There is no difference in modern ES6"
+        ],
+        correctIndex: 0,
+        explanation: "Strict equality (===) compares both value and type without implicit type conversion."
+      },
+      {
+        question: "Which method converts a JavaScript object into a JSON string?",
+        options: ["JSON.parse()", "JSON.stringify()", "Object.toJSON()", "String.fromJSON()"],
+        correctIndex: 1,
+        explanation: "JSON.stringify() serializes a JavaScript value or object into a JSON-formatted string."
       }
     ]
   },
@@ -126,6 +200,41 @@ const QUIZ_TOPICS = [
         options: ["O(1)", "O(log n)", "O(n)", "O(n^2)"],
         correctIndex: 2,
         explanation: "In an unsorted array, you may need to scan all n elements, resulting in O(n)."
+      },
+      {
+        question: "Which sorting algorithm has O(n log n) worst-case time complexity and uses divide-and-conquer?",
+        options: ["Bubble Sort", "Insertion Sort", "Merge Sort", "Selection Sort"],
+        correctIndex: 2,
+        explanation: "Merge Sort splits the array in half recursively and merges sorted halves in O(n log n) worst-case time."
+      },
+      {
+        question: "In a singly linked list, what is the time complexity of inserting a node at the head?",
+        options: ["O(1)", "O(log n)", "O(n)", "O(n log n)"],
+        correctIndex: 0,
+        explanation: "Updating the head pointer to a new node takes constant O(1) time."
+      },
+      {
+        question: "Which data structure provides O(1) average-case lookup by key?",
+        options: ["Binary Search Tree", "Hash Table", "Doubly Linked List", "Stack"],
+        correctIndex: 1,
+        explanation: "A Hash Table maps keys to bucket indices using a hash function for O(1) average lookup."
+      },
+      {
+        question: "Which tree traversal on a Binary Search Tree yields elements in sorted ascending order?",
+        options: ["Preorder", "Inorder", "Postorder", "Level-order"],
+        correctIndex: 1,
+        explanation: "Inorder traversal (Left -> Root -> Right) visits BST nodes in non-decreasing sorted order."
+      },
+      {
+        question: "What causes a stack overflow error in recursive functions?",
+        options: [
+          "Using too many local arrays",
+          "Missing or unreachable base case causing unbounded call frames",
+          "Returning a null value",
+          "Using a while loop inside recursion"
+        ],
+        correctIndex: 1,
+        explanation: "Without a reachable base case, recursive calls exhaust the call stack memory."
       }
     ]
   },
@@ -169,6 +278,46 @@ const QUIZ_TOPICS = [
         options: ["FTP", "SMTP", "HTTPS", "SSH"],
         correctIndex: 2,
         explanation: "HTTPS uses TLS/SSL encryption to secure HTTP communication."
+      },
+      {
+        question: "Which Git command displays the commit history of the current branch?",
+        options: ["git status", "git log", "git diff", "git remote"],
+        correctIndex: 1,
+        explanation: "git log lists commits in reverse chronological order for the active branch."
+      },
+      {
+        question: "Which HTTP method is conventionally used to retrieve data without modifying server state?",
+        options: ["POST", "PUT", "GET", "DELETE"],
+        correctIndex: 2,
+        explanation: "GET requests are safe and idempotent, used strictly for reading resources."
+      },
+      {
+        question: "What does 'git status' report?",
+        options: [
+          "The size of the remote GitHub repository",
+          "Untracked, modified, and staged files in the working tree",
+          "All deleted branches on the remote",
+          "The CPU usage of Git"
+        ],
+        correctIndex: 1,
+        explanation: "git status shows the current branch and which files are staged, unstaged, or untracked."
+      },
+      {
+        question: "What is the role of Cross-Origin Resource Sharing (CORS) in browsers?",
+        options: [
+          "Compressing images before download",
+          "Controlling whether a web page can request resources from another origin",
+          "Caching CSS files in localStorage",
+          "Encrypting cookies on the client"
+        ],
+        correctIndex: 1,
+        explanation: "CORS headers let servers specify which external origins are permitted to read responses."
+      },
+      {
+        question: "Which Git command fetches changes from a remote repository and merges them into your current branch?",
+        options: ["git push", "git pull", "git init", "git tag"],
+        correctIndex: 1,
+        explanation: "git pull combines git fetch and git merge (or rebase) to update your local branch."
       }
     ]
   }
