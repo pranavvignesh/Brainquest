@@ -3,10 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BrainQuest — Technical Assessment &amp; Quiz</title>
+  <title>BrainQuest — Technical Assessment &amp; Analytics</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
+<body class="is-loading">
+  <!-- Architectural Opening Curtain -->
+  <div id="opening-curtain" class="opening-curtain" aria-hidden="true">
+    <div class="curtain-panel curtain-top"></div>
+    <div class="curtain-panel curtain-bottom"></div>
+    <div class="curtain-center">
+      <div class="curtain-cube"></div>
+      <span class="curtain-title">BrainQuest</span>
+      <span class="curtain-sub">U26CS381 &middot; 400-Prompt Question Bank</span>
+      <div class="curtain-line"><span></span></div>
+    </div>
+  </div>
+
   <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
 
   <header class="site-header">
@@ -20,6 +32,7 @@
 
       <nav class="site-nav" aria-label="Primary">
         <a href="#overview">Overview</a>
+        <a href="#analytics">Analytics</a>
         <a href="#quiz-workspace">Assessment</a>
         <span id="header-badge" class="header-badge hidden" aria-live="polite"></span>
       </nav>
@@ -31,15 +44,15 @@
     <section class="hero-section">
       <div class="container hero-grid">
         <div class="hero-copy" data-reveal>
-          <p class="eyebrow">U26CS381 &middot; Interactive Evaluation</p>
-          <h1>Structured technical quizzes, built with quiet precision.</h1>
+          <p class="eyebrow">U26CS381 &middot; FrontEnd Technologies</p>
+          <h1 class="hero-title-anim">Structured technical quizzes, built with quiet precision.</h1>
           <p class="lead">
-            Select a domain, work through focused single-question prompts at your own pace,
-            and inspect a complete breakdown of your reasoning at the end.
+            400 curated prompts across HTML5, CSS3, JavaScript, and Git &mdash; tiered from
+            Primer to Hard, with live performance telemetry and score trend graphs.
           </p>
           <div class="hero-cta">
             <a href="#quiz-workspace" class="btn btn-primary">Start Assessment</a>
-            <a href="#overview" class="btn btn-ghost">How It Works</a>
+            <a href="#analytics" class="btn btn-ghost">View Status &amp; Graphs</a>
           </div>
         </div>
 
@@ -48,42 +61,42 @@
             <div class="orb-ring ring-outer"></div>
             <div class="orb-ring ring-inner"></div>
             <div class="cube-3d" id="hero-cube">
-              <div class="cube-face face-front"><span>01</span></div>
-              <div class="cube-face face-back"><span>02</span></div>
-              <div class="cube-face face-right"><span>03</span></div>
-              <div class="cube-face face-left"><span>04</span></div>
+              <div class="cube-face face-front"><span>400</span></div>
+              <div class="cube-face face-back"><span>04</span></div>
+              <div class="cube-face face-right"><span>06</span></div>
+              <div class="cube-face face-left"><span>DOM</span></div>
               <div class="cube-face face-top"></div>
               <div class="cube-face face-bottom"></div>
             </div>
             <div class="floating-card card-a">
-              <span class="mono-label">ARRAY.LENGTH</span>
-              <strong>40 Prompts</strong>
+              <span class="mono-label">QUESTION BANK</span>
+              <strong>400 Prompts</strong>
             </div>
             <div class="floating-card card-b">
-              <span class="mono-label">DOM STATE</span>
-              <strong>1:1 Focus</strong>
+              <span class="mono-label">DIFFICULTY TIERS</span>
+              <strong>Primer &rarr; Hard</strong>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Overview Section (Scroll-Triggered 3D Reveal Cards) -->
+    <!-- Overview Section -->
     <section id="overview" class="overview-section">
       <div class="container">
         <div class="section-head" data-reveal>
           <p class="eyebrow">Methodology</p>
-          <h2>Three deliberate stages from selection to review.</h2>
+          <h2>Progressive difficulty tiers with real-time mastery tracking.</h2>
         </div>
 
         <div class="pillars-grid">
           <article class="pillar-card tilt-card" data-reveal>
             <div class="tilt-inner">
               <span class="pillar-index">01</span>
-              <h3>Domain Selection</h3>
+              <h3>100 Prompts Per Track</h3>
               <p>
-                Choose from four core engineering tracks—HTML &amp; CSS, JavaScript,
-                Data Structures, or Web &amp; Git—each backed by structured arrays.
+                Four dedicated FrontEnd Technologies tracks, each containing 100 distinct
+                questions stored in structured JavaScript arrays.
               </p>
             </div>
           </article>
@@ -91,10 +104,10 @@
           <article class="pillar-card tilt-card" data-reveal>
             <div class="tilt-inner">
               <span class="pillar-index">02</span>
-              <h3>Single-Prompt Focus</h3>
+              <h3>Six Skill Tiers</h3>
               <p>
-                Questions appear one at a time to prevent cognitive clutter.
-                Confirm your choice and advance explicitly via the Next control.
+                Filter by Primer, Starter, Very Easy, Easy, Average, or Hard &mdash; or run a
+                mixed session advancing one question at a time.
               </p>
             </div>
           </article>
@@ -102,13 +115,87 @@
           <article class="pillar-card tilt-card" data-reveal>
             <div class="tilt-inner">
               <span class="pillar-index">03</span>
-              <h3>Transparent Scoring</h3>
+              <h3>Status &amp; Average Graphs</h3>
               <p>
-                Upon completion, view your accuracy percentage, score tally,
-                and a line-by-line audit of every answer submitted.
+                Every completed assessment updates your average mark, track comparison bars,
+                and score progression chart locally.
               </p>
             </div>
           </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Performance & Status Analytics Dashboard -->
+    <section id="analytics" class="analytics-section">
+      <div class="container">
+        <div class="analytics-header" data-reveal>
+          <div class="section-head">
+            <p class="eyebrow">Performance Telemetry</p>
+            <h2>Status &amp; Average Mark Overview</h2>
+          </div>
+          <button id="reset-analytics-btn" type="button" class="btn btn-ghost btn-sm">Reset Stats</button>
+        </div>
+
+        <div class="kpi-grid" data-reveal>
+          <div class="kpi-card tilt-card">
+            <span class="kpi-label">Average Mark</span>
+            <strong class="kpi-value" id="kpi-avg-mark">0%</strong>
+            <span class="kpi-sub" id="kpi-status-badge">Ready to start</span>
+          </div>
+          <div class="kpi-card tilt-card">
+            <span class="kpi-label">Quizzes Completed</span>
+            <strong class="kpi-value" id="kpi-attempts">0</strong>
+            <span class="kpi-sub">Saved in browser</span>
+          </div>
+          <div class="kpi-card tilt-card">
+            <span class="kpi-label">Prompts Answered</span>
+            <strong class="kpi-value" id="kpi-answered">0</strong>
+            <span class="kpi-sub" id="kpi-correct-sub">0 correct</span>
+          </div>
+          <div class="kpi-card tilt-card">
+            <span class="kpi-label">Highest Tier Cleared</span>
+            <strong class="kpi-value" id="kpi-top-tier">&mdash;</strong>
+            <span class="kpi-sub">Score &ge; 60%</span>
+          </div>
+        </div>
+
+        <div class="charts-grid" data-reveal>
+          <!-- Chart 1: Average Mark by Track -->
+          <div class="chart-card">
+            <div class="chart-head">
+              <h3>Average Mark by Track</h3>
+              <span class="mono-label">PERCENTAGE (%)</span>
+            </div>
+            <div id="track-bars" class="track-bars">
+              <!-- Populated dynamically by JS -->
+            </div>
+          </div>
+
+          <!-- Chart 2: Score Progression SVG Line Chart -->
+          <div class="chart-card">
+            <div class="chart-head">
+              <h3>Score Progression</h3>
+              <span class="mono-label" id="trend-caption">RECENT ATTEMPTS</span>
+            </div>
+            <div class="trend-chart-wrap">
+              <svg id="trend-svg" class="trend-svg" viewBox="0 0 420 170" role="img" aria-label="Score progression line chart">
+                <!-- Grid & path rendered by JS -->
+              </svg>
+              <p id="trend-empty" class="trend-empty">Complete a quiz below to plot your score trend.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Difficulty Tier Mastery Strip -->
+        <div class="tier-mastery-card" data-reveal>
+          <div class="chart-head">
+            <h3>Difficulty Tier Mastery</h3>
+            <span class="mono-label">PRIMER &rarr; HARD ACCURACY</span>
+          </div>
+          <div id="tier-mastery-grid" class="tier-mastery-grid">
+            <!-- Populated dynamically by JS -->
+          </div>
         </div>
       </div>
     </section>
@@ -118,15 +205,33 @@
       <div class="container">
         <div class="section-head" data-reveal>
           <p class="eyebrow">Assessment Workspace</p>
-          <h2>Select a topic to begin.</h2>
+          <h2>Configure your tier and select a track.</h2>
         </div>
 
         <div class="workspace-frame" data-reveal>
-          <!-- Screen 1: Topic Selection -->
+          <!-- Screen 1: Topic & Tier Selection -->
           <section id="topic-screen" class="screen active" aria-labelledby="topic-heading">
+            <div class="config-bar">
+              <div class="config-group">
+                <span class="config-label">Difficulty Tier</span>
+                <div id="tier-pills" class="tier-pills" role="group" aria-label="Filter by difficulty tier">
+                  <!-- Tier pills injected dynamically -->
+                </div>
+              </div>
+
+              <div class="config-group">
+                <span class="config-label">Session Length</span>
+                <div id="length-pills" class="tier-pills" role="group" aria-label="Questions per session">
+                  <button type="button" class="pill-btn is-selected" data-length="10">10 Questions</button>
+                  <button type="button" class="pill-btn" data-length="25">25 Questions</button>
+                  <button type="button" class="pill-btn" data-length="0">All Available</button>
+                </div>
+              </div>
+            </div>
+
             <div class="screen-intro">
-              <h3 id="topic-heading">Available Tracks</h3>
-              <p>Each track contains 10 questions. Move your cursor over a card for depth.</p>
+              <h3 id="topic-heading">Select a Track (100 Prompts Each)</h3>
+              <p id="topic-subcopy">Move your cursor over any track card for 3D depth, then click to begin.</p>
             </div>
 
             <div id="topic-grid" class="topic-grid" role="list">
@@ -137,7 +242,10 @@
           <!-- Screen 2: Active Quiz -->
           <section id="quiz-screen" class="screen hidden" aria-labelledby="question-text">
             <div class="quiz-topbar">
-              <span id="question-counter" class="question-counter">Question 1 of 5</span>
+              <div class="quiz-meta-left">
+                <span id="question-counter" class="question-counter">Question 1 of 10</span>
+                <span id="question-tier-badge" class="tier-badge">Primer</span>
+              </div>
               <span id="live-score" class="live-score">Score: 0</span>
             </div>
 
@@ -155,7 +263,7 @@
             <div id="feedback-banner" class="feedback-banner hidden" aria-live="polite"></div>
 
             <div class="quiz-actions">
-              <button id="quit-btn" type="button" class="btn btn-ghost">Change Topic</button>
+              <button id="quit-btn" type="button" class="btn btn-ghost">Change Track</button>
               <button id="next-btn" type="button" class="btn btn-primary" disabled>Next Question</button>
             </div>
           </section>
@@ -193,8 +301,8 @@
             </div>
 
             <div class="result-actions">
-              <button id="retry-btn" type="button" class="btn btn-secondary">Retake Topic</button>
-              <button id="home-btn" type="button" class="btn btn-primary">Choose Another Topic</button>
+              <button id="retry-btn" type="button" class="btn btn-secondary">Retake Session</button>
+              <button id="home-btn" type="button" class="btn btn-primary">Choose Another Track</button>
             </div>
           </section>
         </div>
@@ -204,11 +312,12 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p>BrainQuest &mdash; Interactive Quiz System</p>
-      <p class="footer-meta">Department of CSE &middot; FrontEnd Technologies</p>
+      <p>BrainQuest &mdash; Interactive Quiz &amp; Telemetry System</p>
+      <p class="footer-meta">Department of CSE &middot; U26CS381 FrontEnd Technologies</p>
     </div>
   </footer>
 
+  <script src="questions-data.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
