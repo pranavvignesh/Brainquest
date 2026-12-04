@@ -1,10 +1,10 @@
-// Quiz data stored in JavaScript arrays as required
+// Quiz data stored in JavaScript arrays
 const QUIZ_TOPICS = [
   {
     id: "html-css",
+    code: "TRACK 01",
     title: "HTML & CSS",
-    emoji: "🎨",
-    description: "Semantic tags, Flexbox, Grid, and responsive styling.",
+    description: "Semantic tags, Flexbox, Grid, and responsive layout architecture.",
     questions: [
       {
         question: "Which HTML5 element is best suited for self-contained content like a blog post or news card?",
@@ -50,9 +50,9 @@ const QUIZ_TOPICS = [
   },
   {
     id: "javascript",
+    code: "TRACK 02",
     title: "JavaScript",
-    emoji: "⚙️",
-    description: "DOM manipulation, arrays, events, and ES6+ basics.",
+    description: "DOM manipulation, array methods, events, and ES6+ fundamentals.",
     questions: [
       {
         question: "Which Array method creates a new array by transforming every element?",
@@ -93,9 +93,9 @@ const QUIZ_TOPICS = [
   },
   {
     id: "cs-dsa",
+    code: "TRACK 03",
     title: "CS & DSA",
-    emoji: "🧠",
-    description: "Data structures, algorithms, and complexity basics.",
+    description: "Data structures, graph traversal, and asymptotic complexity.",
     questions: [
       {
         question: "Which data structure follows the LIFO (Last-In, First-Out) principle?",
@@ -131,9 +131,9 @@ const QUIZ_TOPICS = [
   },
   {
     id: "web-tech",
+    code: "TRACK 04",
     title: "Web & Git",
-    emoji: "🌐",
-    description: "HTTP, browsers, Git workflows, and version control.",
+    description: "HTTP protocols, DNS resolution, and Git version control.",
     questions: [
       {
         question: "Which HTTP status code indicates that a resource was not found?",
@@ -186,6 +186,10 @@ const state = {
 };
 
 // DOM references
+const scrollProgress = document.getElementById("scroll-progress");
+const heroScene = document.getElementById("hero-scene");
+const heroCube = document.getElementById("hero-cube");
+
 const topicScreen = document.getElementById("topic-screen");
 const quizScreen = document.getElementById("quiz-screen");
 const resultScreen = document.getElementById("result-screen");
@@ -197,6 +201,7 @@ const questionCounter = document.getElementById("question-counter");
 const liveScore = document.getElementById("live-score");
 const progressTrack = document.querySelector(".progress-track");
 const progressFill = document.getElementById("progress-fill");
+const questionBlock = document.getElementById("question-block");
 const questionText = document.getElementById("question-text");
 const optionsList = document.getElementById("options-list");
 const feedbackBanner = document.getElementById("feedback-banner");
@@ -214,6 +219,77 @@ const reviewList = document.getElementById("review-list");
 const retryBtn = document.getElementById("retry-btn");
 const homeBtn = document.getElementById("home-btn");
 
+// --- Motion & 3D Interactions ---
+
+function initScrollAnimations() {
+  const revealElements = document.querySelectorAll("[data-reveal]");
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry, index) => {
+        if (entry.isIntersecting) {
+          entry.target.style.transitionDelay = `${Math.min(index * 60, 240)}ms`;
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.12 }
+  );
+
+  revealElements.forEach((el) => observer.observe(el));
+
+  window.addEventListener(
+    "scroll",
+    () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min((scrollTop / docHeight) * 100, 100) : 0;
+      scrollProgress.style.width = `${pct}%`;
+
+      if (heroCube && scrollTop < 700) {
+        const rotateOffset = scrollTop * 0.14;
+        heroCube.style.marginTop = `${scrollTop * 0.05}px`;
+        heroScene.style.transform = `translateY(${scrollTop * 0.04}px) rotateZ(${rotateOffset * 0.08}deg)`;
+      }
+    },
+    { passive: true }
+  );
+}
+
+function attachTiltEffect(element, maxTilt = 6) {
+  element.addEventListener("mousemove", (event) => {
+    const rect = element.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width - 0.5;
+    const y = (event.clientY - rect.top) / rect.height - 0.5;
+    const rotateY = x * maxTilt * 2;
+    const rotateX = -y * maxTilt * 2;
+    element.style.transform = `perspective(900px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateZ(4px)`;
+  });
+
+  element.addEventListener("mouseleave", () => {
+    element.style.transform = "";
+  });
+}
+
+function initHeroPointerParallax() {
+  if (!heroScene || !heroCube) return;
+  heroScene.addEventListener("mousemove", (event) => {
+    const rect = heroScene.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width - 0.5;
+    const y = (event.clientY - rect.top) / rect.height - 0.5;
+    heroCube.style.animationPlayState = "paused";
+    heroCube.style.transform = `rotateX(${(-y * 36).toFixed(1)}deg) rotateY(${(x * 48 + 25).toFixed(1)}deg)`;
+  });
+
+  heroScene.addEventListener("mouseleave", () => {
+    heroCube.style.animationPlayState = "running";
+    heroCube.style.transform = "";
+  });
+}
+
+// --- Quiz Core Logic ---
+
 function showScreen(targetScreen) {
   [topicScreen, quizScreen, resultScreen].forEach((screen) => {
     screen.classList.toggle("hidden", screen !== targetScreen);
@@ -230,12 +306,13 @@ function renderTopics() {
     card.setAttribute("role", "listitem");
 
     card.innerHTML = `
-      <span class="topic-emoji" aria-hidden="true">${topic.emoji}</span>
+      <span class="topic-code">${topic.code}</span>
       <span class="topic-title">${topic.title}</span>
       <span class="topic-desc">${topic.description}</span>
       <span class="topic-meta">${topic.questions.length} Questions &rarr;</span>
     `;
 
+    attachTiltEffect(card, 5);
     card.addEventListener("click", () => startQuiz(topic));
     topicGrid.appendChild(card);
   });
@@ -248,7 +325,7 @@ function startQuiz(topic) {
   state.answeredCurrent = false;
   state.history = [];
 
-  headerBadge.textContent = `${topic.emoji} ${topic.title}`;
+  headerBadge.textContent = topic.title;
   headerBadge.classList.remove("hidden");
 
   showScreen(quizScreen);
@@ -270,6 +347,10 @@ function renderCurrentQuestion() {
   const progressPercent = Math.round((state.currentIndex / total) * 100);
   progressFill.style.width = `${progressPercent}%`;
   progressTrack.setAttribute("aria-valuenow", String(progressPercent));
+
+  questionBlock.classList.remove("is-entering");
+  void questionBlock.offsetWidth;
+  questionBlock.classList.add("is-entering");
 
   questionText.textContent = current.question;
   feedbackBanner.className = "feedback-banner hidden";
@@ -328,7 +409,7 @@ function handleAnswerSelect(selectedIndex) {
 
   feedbackBanner.classList.remove("hidden", "correct", "wrong");
   feedbackBanner.classList.add(isCorrect ? "correct" : "wrong");
-  feedbackBanner.textContent = `${isCorrect ? "Correct!" : "Not quite."} ${current.explanation}`;
+  feedbackBanner.textContent = `${isCorrect ? "Correct." : "Incorrect."} ${current.explanation}`;
 
   const total = state.selectedTopic.questions.length;
   const completedPercent = Math.round(((state.currentIndex + 1) / total) * 100);
@@ -361,13 +442,13 @@ function renderResults() {
   statTotal.textContent = String(total);
 
   if (percent === 100) {
-    resultMessage.textContent = "Outstanding! You answered every question correctly.";
+    resultMessage.textContent = "Complete accuracy across every prompt in this track.";
   } else if (percent >= 80) {
-    resultMessage.textContent = "Great job! You have a strong grasp of this topic.";
+    resultMessage.textContent = "Strong performance. Review the audit below for any missed details.";
   } else if (percent >= 60) {
-    resultMessage.textContent = "Good effort! Review the missed questions to level up.";
+    resultMessage.textContent = "Solid baseline. Check the audit below and retake when ready.";
   } else {
-    resultMessage.textContent = "Keep practicing! Try again to improve your score.";
+    resultMessage.textContent = "Review the explanations below and try the track again.";
   }
 
   reviewList.innerHTML = "";
@@ -382,8 +463,8 @@ function renderResults() {
     const aEl = document.createElement("div");
     aEl.className = "review-a";
     aEl.textContent = entry.isCorrect
-      ? `Your answer: ${entry.selectedOption} (Correct)`
-      : `Your answer: ${entry.selectedOption} | Correct answer: ${entry.correctOption}`;
+      ? `Selected: ${entry.selectedOption} (Correct)`
+      : `Selected: ${entry.selectedOption} — Expected: ${entry.correctOption}`;
 
     li.appendChild(qEl);
     li.appendChild(aEl);
@@ -393,7 +474,7 @@ function renderResults() {
   showScreen(resultScreen);
 }
 
-// Button click event listeners
+// Event listeners
 nextBtn.addEventListener("click", handleNextClick);
 
 quitBtn.addEventListener("click", () => {
@@ -412,5 +493,8 @@ homeBtn.addEventListener("click", () => {
   showScreen(topicScreen);
 });
 
-// Initialize app
+// Initialize
+document.querySelectorAll(".tilt-card").forEach((card) => attachTiltEffect(card, 5));
+initScrollAnimations();
+initHeroPointerParallax();
 renderTopics();
