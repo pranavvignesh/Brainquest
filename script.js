@@ -3,17 +3,23 @@
 
 const OPTION_LETTERS = ["A", "B", "C", "D"];
 const STORAGE_KEY = "brainquest_analytics_v1";
+const QUESTION_TIME_LIMIT_SEC = 30;
 
 // Application state
 const state = {
+  user: null,
+  backendAvailable: false,
   selectedTier: "All",
   sessionLength: 10,
   selectedTopic: null,
   activeQuestions: [],
   currentIndex: 0,
   score: 0,
+  skippedCount: 0,
   answeredCurrent: false,
-  history: []
+  history: [],
+  timerIntervalId: null,
+  timerEndAt: 0
 };
 
 // DOM references
@@ -21,6 +27,12 @@ const openingCurtain = document.getElementById("opening-curtain");
 const scrollProgress = document.getElementById("scroll-progress");
 const heroScene = document.getElementById("hero-scene");
 const heroCube = document.getElementById("hero-cube");
+const heroCopy = document.querySelector(".hero-copy");
+
+const loginLink = document.getElementById("login-link");
+const userPill = document.getElementById("user-pill");
+const userLabel = document.getElementById("user-label");
+const logoutBtn = document.getElementById("logout-btn");
 
 const tierPills = document.getElementById("tier-pills");
 const lengthPills = document.getElementById("length-pills");
@@ -35,6 +47,7 @@ const topicGrid = document.getElementById("topic-grid");
 
 const questionCounter = document.getElementById("question-counter");
 const questionTierBadge = document.getElementById("question-tier-badge");
+const questionTimer = document.getElementById("question-timer");
 const liveScore = document.getElementById("live-score");
 const progressTrack = document.querySelector(".progress-track");
 const progressFill = document.getElementById("progress-fill");
@@ -44,12 +57,14 @@ const optionsList = document.getElementById("options-list");
 const feedbackBanner = document.getElementById("feedback-banner");
 
 const quitBtn = document.getElementById("quit-btn");
+const skipBtn = document.getElementById("skip-btn");
 const nextBtn = document.getElementById("next-btn");
 
 const scorePercentage = document.getElementById("score-percentage");
 const resultMessage = document.getElementById("result-message");
 const statCorrect = document.getElementById("stat-correct");
 const statWrong = document.getElementById("stat-wrong");
+const statSkipped = document.getElementById("stat-skipped");
 const statTotal = document.getElementById("stat-total");
 const reviewList = document.getElementById("review-list");
 
@@ -70,7 +85,7 @@ const trendEmpty = document.getElementById("trend-empty");
 const trendCaption = document.getElementById("trend-caption");
 const tierMasteryGrid = document.getElementById("tier-mastery-grid");
 
-// --- Opening Effect & Motion ---
+// --- Opening Effect & 3D Scroll Motion ---
 
 function initOpeningCurtain() {
   if (!openingCurtain) {
@@ -114,10 +129,14 @@ function initScrollAnimations() {
       const pct = docHeight > 0 ? Math.min((scrollTop / docHeight) * 100, 100) : 0;
       scrollProgress.style.width = `${pct}%`;
 
-      if (heroCube && heroScene && scrollTop < 700) {
-        const rotateOffset = scrollTop * 0.14;
-        heroCube.style.marginTop = `${scrollTop * 0.05}px`;
-        heroScene.style.transform = `translateY(${scrollTop * 0.04}px) rotateZ(${rotateOffset * 0.08}deg)`;
+      if (heroScene && scrollTop < 760) {
+        const tiltX = Math.min(scrollTop * 0.025, 14);
+        const rotateZ = scrollTop * 0.018;
+        heroScene.style.transform = `perspective(1000px) translateY(${scrollTop * 0.06}px) rotateX(${tiltX.toFixed(2)}deg) rotateZ(${rotateZ.toFixed(2)}deg)`;
+      }
+
+      if (heroCopy && scrollTop < 760) {
+        heroCopy.style.transform = `translateY(${scrollTop * 0.03}px)`;
       }
     },
     { passive: true }
@@ -155,6 +174,66 @@ function initHeroPointerParallax() {
   });
 }
 
+// --- Auth & Backend Persistence ---
+
+function updateAccountHeader() {
+  if (state.user) {
+    loginLink.classList.add("hidden");
+    userPill.classList.remove("hidden");
+    userLabel.textContent = `${state.user.name} · ${state.user.accountId}`;
+  } else {
+    loginLink.classList.remove("hidden");
+    userPill.classList.add("hidden");
+    userLabel.textContent = "";
+  }
+}
+
+async function initAuthSession() {
+  if (window.location.protocol === "file:") {
+    updateAccountHeader();
+    renderAnalytics(loadLocalAnalytics());
+    return;
+  }
+
+  try {
+    const res = await fetch("/api/me");
+    if (res.ok) {
+      const data = await res.json();
+      state.backendAvailable = true;
+      state.user = data.user;
+      updateAccountHeader();
+      renderAnalytics(data.analytics);
+      return;
+    }
+
+    if (res.status === 401) {
+      state.backendAvailable = true;
+      state.user = null;
+      updateAccountHeader();
+      renderAnalytics(loadLocalAnalytics());
+      return;
+    }
+  } catch {
+    state.backendAvailable = false;
+  }
+
+  updateAccountHeader();
+  renderAnalytics(loadLocalAnalytics());
+}
+
+if (logoutBtn) {
+  logoutBtn.addEventListener("click", async () => {
+    try {
+      await fetch("/api/logout", { method: "POST" });
+    } catch {
+      // Ignore network errors on logout
+    }
+    state.user = null;
+    updateAccountHeader();
+    renderAnalytics(getEmptyAnalytics());
+  });
+}
+
 // --- Analytics Storage & Rendering ---
 
 function getEmptyAnalytics() {
@@ -162,13 +241,10 @@ function getEmptyAnalytics() {
   DIFFICULTY_TIERS.forEach((tier) => {
     tierStats[tier] = { correct: 0, total: 0 };
   });
-  return {
-    attempts: [],
-    tierStats
-  };
+  return { attempts: [], tierStats };
 }
 
-function loadAnalytics() {
+function loadLocalAnalytics() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return getEmptyAnalytics();
@@ -180,38 +256,76 @@ function loadAnalytics() {
   }
 }
 
-function saveAnalytics(data) {
+function saveLocalAnalytics(data) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
   } catch {
-    // Ignore storage errors in restricted contexts
+    // Ignore storage errors
   }
 }
 
-function recordQuizAttempt(topic, tier, correct, total, history) {
-  const analytics = loadAnalytics();
+async function recordQuizAttempt(topic, tier, correct, wrong, skipped, total, history) {
   const percent = total > 0 ? Math.round((correct / total) * 100) : 0;
 
+  const tierBreakdown = {};
+  history.forEach((entry) => {
+    const t = entry.difficulty || "Primer";
+    if (!tierBreakdown[t]) tierBreakdown[t] = { correct: 0, total: 0 };
+    tierBreakdown[t].total += 1;
+    if (entry.isCorrect) tierBreakdown[t].correct += 1;
+  });
+
+  // Persist to backend SQLite if logged in
+  if (state.user && window.location.protocol !== "file:") {
+    try {
+      const res = await fetch("/api/attempts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          trackId: topic.id,
+          trackTitle: topic.title,
+          tier,
+          correct,
+          wrong,
+          skipped,
+          total,
+          percent,
+          tierBreakdown
+        })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        renderAnalytics(data.analytics);
+        return;
+      }
+    } catch {
+      // Fall through to local fallback
+    }
+  }
+
+  // Local fallback if not signed in
+  const analytics = loadLocalAnalytics();
   analytics.attempts.push({
     trackId: topic.id,
     trackTitle: topic.title,
     tier,
     correct,
+    wrong,
+    skipped,
     total,
     percent,
     timestamp: Date.now()
   });
 
   if (!analytics.tierStats) analytics.tierStats = {};
-  history.forEach((entry) => {
-    const t = entry.difficulty || "Primer";
+  Object.entries(tierBreakdown).forEach(([t, counts]) => {
     if (!analytics.tierStats[t]) analytics.tierStats[t] = { correct: 0, total: 0 };
-    analytics.tierStats[t].total += 1;
-    if (entry.isCorrect) analytics.tierStats[t].correct += 1;
+    analytics.tierStats[t].correct += counts.correct;
+    analytics.tierStats[t].total += counts.total;
   });
 
-  saveAnalytics(analytics);
-  renderAnalytics();
+  saveLocalAnalytics(analytics);
+  renderAnalytics(analytics);
 }
 
 function getStandingLabel(avg) {
@@ -221,15 +335,15 @@ function getStandingLabel(avg) {
   return "Needs Review";
 }
 
-function renderAnalytics() {
-  const analytics = loadAnalytics();
-  const attempts = analytics.attempts;
+function renderAnalytics(analyticsData) {
+  const analytics = analyticsData || getEmptyAnalytics();
+  const attempts = analytics.attempts || [];
 
   const totalAttempts = attempts.length;
-  const totalAnswered = attempts.reduce((sum, a) => sum + a.total, 0);
-  const totalCorrect = attempts.reduce((sum, a) => sum + a.correct, 0);
+  const totalAnswered = attempts.reduce((sum, a) => sum + (a.total || 0), 0);
+  const totalCorrect = attempts.reduce((sum, a) => sum + (a.correct || 0), 0);
   const overallAvg = totalAttempts > 0
-    ? Math.round(attempts.reduce((sum, a) => sum + a.percent, 0) / totalAttempts)
+    ? Math.round(attempts.reduce((sum, a) => sum + (a.percent || 0), 0) / totalAttempts)
     : 0;
 
   kpiAvgMark.textContent = `${overallAvg}%`;
@@ -238,7 +352,6 @@ function renderAnalytics() {
   kpiAnswered.textContent = String(totalAnswered);
   kpiCorrectSub.textContent = `${totalCorrect} correct`;
 
-  // Highest tier cleared (>= 60%)
   let topTier = "—";
   DIFFICULTY_TIERS.forEach((tier) => {
     const st = analytics.tierStats?.[tier];
@@ -248,7 +361,6 @@ function renderAnalytics() {
   });
   kpiTopTier.textContent = topTier;
 
-  // 1. Track Average Bar Chart
   trackBars.innerHTML = "";
   QUIZ_TOPICS.forEach((topic) => {
     const trackAttempts = attempts.filter((a) => a.trackId === topic.id);
@@ -270,10 +382,8 @@ function renderAnalytics() {
     trackBars.appendChild(row);
   });
 
-  // 2. Score Progression SVG Line Chart
   renderTrendChart(attempts);
 
-  // 3. Difficulty Tier Mastery Grid
   tierMasteryGrid.innerHTML = "";
   DIFFICULTY_TIERS.forEach((tier) => {
     const st = analytics.tierStats?.[tier] || { correct: 0, total: 0 };
@@ -303,7 +413,6 @@ function renderTrendChart(attempts) {
   const plotW = width - padLeft - padRight;
   const plotH = height - padTop - padBottom;
 
-  // Draw horizontal gridlines (0%, 50%, 100%)
   [0, 50, 100].forEach((val) => {
     const y = padTop + plotH - (val / 100) * plotH;
     const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
@@ -375,6 +484,69 @@ function renderTrendChart(attempts) {
     xLabel.textContent = `#${p.index}`;
     trendSvg.appendChild(xLabel);
   });
+}
+
+// --- 30-Second Per-Question Timer ---
+
+function stopQuestionTimer() {
+  if (state.timerIntervalId !== null) {
+    clearInterval(state.timerIntervalId);
+    state.timerIntervalId = null;
+  }
+}
+
+function updateTimerDisplay(secondsLeft) {
+  questionTimer.textContent = `${secondsLeft}s`;
+  questionTimer.classList.toggle("is-urgent", secondsLeft <= 5);
+}
+
+function startQuestionTimer() {
+  stopQuestionTimer();
+  state.timerEndAt = Date.now() + QUESTION_TIME_LIMIT_SEC * 1000;
+  updateTimerDisplay(QUESTION_TIME_LIMIT_SEC);
+
+  state.timerIntervalId = window.setInterval(() => {
+    const remainingMs = state.timerEndAt - Date.now();
+    const secondsLeft = Math.max(0, Math.ceil(remainingMs / 1000));
+    updateTimerDisplay(secondsLeft);
+
+    if (secondsLeft <= 0) {
+      stopQuestionTimer();
+      handleQuestionTimeout();
+    }
+  }, 200);
+}
+
+function handleQuestionTimeout() {
+  if (state.answeredCurrent) return;
+  state.answeredCurrent = true;
+  state.skippedCount += 1;
+
+  const current = state.activeQuestions[state.currentIndex];
+  state.history.push({
+    question: current.question,
+    difficulty: current.difficulty,
+    selectedOption: null,
+    correctOption: current.options[current.correctIndex],
+    isCorrect: false,
+    status: "timeout"
+  });
+
+  const optionButtons = optionsList.querySelectorAll(".option-btn");
+  optionButtons.forEach((btn, idx) => {
+    btn.disabled = true;
+    if (idx === current.correctIndex) {
+      btn.classList.add("correct");
+    }
+  });
+
+  feedbackBanner.classList.remove("hidden", "correct", "wrong");
+  feedbackBanner.classList.add("wrong");
+  feedbackBanner.textContent = `Time's up (30s). ${current.explanation}`;
+
+  skipBtn.disabled = true;
+  nextBtn.disabled = false;
+  nextBtn.focus();
 }
 
 // --- Quiz Configuration & Core Logic ---
@@ -452,7 +624,7 @@ function renderTopics() {
       <span class="topic-code">${topic.code} &middot; ${pool.length} IN POOL</span>
       <span class="topic-title">${topic.title}</span>
       <span class="topic-desc">${topic.description}</span>
-      <span class="topic-meta">Start ${sessionCount}-Question Session &rarr;</span>
+      <span class="topic-meta">Start ${sessionCount}-Question Session (30s/Q) &rarr;</span>
     `;
 
     attachTiltEffect(card, 5);
@@ -469,6 +641,7 @@ function startQuiz(topic) {
   state.activeQuestions = pool.slice(0, limit);
   state.currentIndex = 0;
   state.score = 0;
+  state.skippedCount = 0;
   state.answeredCurrent = false;
   state.history = [];
 
@@ -485,6 +658,7 @@ function renderCurrentQuestion() {
   const total = questions.length;
 
   state.answeredCurrent = false;
+  skipBtn.disabled = false;
   nextBtn.disabled = true;
   nextBtn.textContent = state.currentIndex === total - 1 ? "Finish Quiz" : "Next Question";
 
@@ -524,11 +698,14 @@ function renderCurrentQuestion() {
     btn.addEventListener("click", () => handleAnswerSelect(idx));
     optionsList.appendChild(btn);
   });
+
+  startQuestionTimer();
 }
 
 function handleAnswerSelect(selectedIndex) {
   if (state.answeredCurrent) return;
   state.answeredCurrent = true;
+  stopQuestionTimer();
 
   const current = state.activeQuestions[state.currentIndex];
   const isCorrect = selectedIndex === current.correctIndex;
@@ -543,7 +720,8 @@ function handleAnswerSelect(selectedIndex) {
     difficulty: current.difficulty,
     selectedOption: current.options[selectedIndex],
     correctOption: current.options[current.correctIndex],
-    isCorrect
+    isCorrect,
+    status: isCorrect ? "correct" : "wrong"
   });
 
   const optionButtons = optionsList.querySelectorAll(".option-btn");
@@ -565,8 +743,28 @@ function handleAnswerSelect(selectedIndex) {
   progressFill.style.width = `${completedPercent}%`;
   progressTrack.setAttribute("aria-valuenow", String(completedPercent));
 
+  skipBtn.disabled = true;
   nextBtn.disabled = false;
   nextBtn.focus();
+}
+
+function handleSkipClick() {
+  if (state.answeredCurrent) return;
+  state.answeredCurrent = true;
+  stopQuestionTimer();
+  state.skippedCount += 1;
+
+  const current = state.activeQuestions[state.currentIndex];
+  state.history.push({
+    question: current.question,
+    difficulty: current.difficulty,
+    selectedOption: null,
+    correctOption: current.options[current.correctIndex],
+    isCorrect: false,
+    status: "skipped"
+  });
+
+  handleNextClick();
 }
 
 function handleNextClick() {
@@ -580,16 +778,19 @@ function handleNextClick() {
 }
 
 function renderResults() {
+  stopQuestionTimer();
   const total = state.activeQuestions.length;
   const correct = state.score;
-  const wrong = total - correct;
+  const skipped = state.skippedCount;
+  const wrong = total - correct - skipped;
   const percent = total > 0 ? Math.round((correct / total) * 100) : 0;
 
-  recordQuizAttempt(state.selectedTopic, state.selectedTier, correct, total, state.history);
+  recordQuizAttempt(state.selectedTopic, state.selectedTier, correct, wrong, skipped, total, state.history);
 
   scorePercentage.textContent = `${percent}%`;
   statCorrect.textContent = String(correct);
   statWrong.textContent = String(wrong);
+  statSkipped.textContent = String(skipped);
   statTotal.textContent = String(total);
 
   if (percent === 100) {
@@ -605,7 +806,12 @@ function renderResults() {
   reviewList.innerHTML = "";
   state.history.forEach((entry, idx) => {
     const li = document.createElement("li");
-    li.className = `review-item ${entry.isCorrect ? "is-correct" : "is-wrong"}`;
+    const stateClass = entry.isCorrect
+      ? "is-correct"
+      : entry.status === "skipped" || entry.status === "timeout"
+        ? "is-skipped"
+        : "is-wrong";
+    li.className = `review-item ${stateClass}`;
 
     const qEl = document.createElement("div");
     qEl.className = "review-q";
@@ -613,9 +819,15 @@ function renderResults() {
 
     const aEl = document.createElement("div");
     aEl.className = "review-a";
-    aEl.textContent = entry.isCorrect
-      ? `Selected: ${entry.selectedOption} (Correct)`
-      : `Selected: ${entry.selectedOption} — Expected: ${entry.correctOption}`;
+    if (entry.isCorrect) {
+      aEl.textContent = `Selected: ${entry.selectedOption} (Correct)`;
+    } else if (entry.status === "skipped") {
+      aEl.textContent = `Skipped — Expected: ${entry.correctOption}`;
+    } else if (entry.status === "timeout") {
+      aEl.textContent = `Timed Out (30s) — Expected: ${entry.correctOption}`;
+    } else {
+      aEl.textContent = `Selected: ${entry.selectedOption} — Expected: ${entry.correctOption}`;
+    }
 
     li.appendChild(qEl);
     li.appendChild(aEl);
@@ -626,9 +838,11 @@ function renderResults() {
 }
 
 // Event listeners
+skipBtn.addEventListener("click", handleSkipClick);
 nextBtn.addEventListener("click", handleNextClick);
 
 quitBtn.addEventListener("click", () => {
+  stopQuestionTimer();
   headerBadge.classList.add("hidden");
   showScreen(topicScreen);
 });
@@ -640,13 +854,26 @@ retryBtn.addEventListener("click", () => {
 });
 
 homeBtn.addEventListener("click", () => {
+  stopQuestionTimer();
   headerBadge.classList.add("hidden");
   showScreen(topicScreen);
 });
 
-resetAnalyticsBtn.addEventListener("click", () => {
-  saveAnalytics(getEmptyAnalytics());
-  renderAnalytics();
+resetAnalyticsBtn.addEventListener("click", async () => {
+  if (state.user && window.location.protocol !== "file:") {
+    try {
+      const res = await fetch("/api/attempts", { method: "DELETE" });
+      if (res.ok) {
+        const data = await res.json();
+        renderAnalytics(data.analytics);
+        return;
+      }
+    } catch {
+      // Fallback below
+    }
+  }
+  saveLocalAnalytics(getEmptyAnalytics());
+  renderAnalytics(getEmptyAnalytics());
 });
 
 // Initialize
@@ -657,4 +884,4 @@ initHeroPointerParallax();
 renderTierPills();
 initLengthPills();
 renderTopics();
-renderAnalytics();
+initAuthSession();

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BrainQuest — Sign In or Create Account</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="auth-body">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <span class="mark-cube"></span>
+        </span>
+        <span class="brand-name">BrainQuest</span>
+      </a>
+      <nav class="site-nav">
+        <a href="index.html">Back to Home</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="auth-main">
+    <div class="container auth-grid">
+      <section class="auth-intro">
+        <p class="eyebrow">Account &amp; Progress Sync</p>
+        <h1>Your permanent assessment ID, restored anytime.</h1>
+        <p class="lead">
+          Sign in with your email and password to retrieve your BrainQuest ID and saved
+          performance graphs. New here? Create an account in seconds.
+        </p>
+
+        <div class="auth-3d-preview" aria-hidden="true">
+          <div class="scene-3d auth-scene">
+            <div class="orb-ring ring-outer"></div>
+            <div class="cube-3d">
+              <div class="cube-face face-front"><span>ID</span></div>
+              <div class="cube-face face-back"><span>600</span></div>
+              <div class="cube-face face-right"><span>30s</span></div>
+              <div class="cube-face face-left"><span>SQL</span></div>
+              <div class="cube-face face-top"></div>
+              <div class="cube-face face-bottom"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="auth-card tilt-card">
+        <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
+          <button id="tab-login" type="button" class="auth-tab is-active" role="tab" aria-selected="true">
+            Sign In
+          </button>
+          <button id="tab-register" type="button" class="auth-tab" role="tab" aria-selected="false">
+            Create Account
+          </button>
+        </div>
+
+        <div id="server-warning" class="auth-alert auth-alert-warn hidden">
+          Backend server not detected on <code>http://127.0.0.1:8000</code>.
+          Run <strong>start_brainquest.bat</strong> (or <code>python server.py</code>) to enable account persistence.
+        </div>
+
+        <form id="auth-form" class="auth-form" novalidate>
+          <div id="name-field" class="form-field hidden">
+            <label for="auth-name">Full Name</label>
+            <input id="auth-name" type="text" placeholder="e.g., Pranav K" autocomplete="name" />
+          </div>
+
+          <div class="form-field">
+            <label for="auth-email">Email Address</label>
+            <input id="auth-email" type="email" placeholder="you@college.edu" autocomplete="email" required />
+          </div>
+
+          <div class="form-field">
+            <label for="auth-password">Password</label>
+            <input id="auth-password" type="password" placeholder="Minimum 6 characters" autocomplete="current-password" required />
+          </div>
+
+          <div id="auth-feedback" class="auth-alert hidden" aria-live="polite"></div>
+
+          <button id="auth-submit" type="submit" class="btn btn-primary auth-submit">
+            Sign In to Account
+          </button>
+        </form>
+
+        <p id="auth-switch-hint" class="auth-switch-hint">
+          No account yet? <button id="switch-mode-btn" type="button" class="link-btn">Create one now</button>
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <script src="login.js"></script>
+</body>
+</html>

@@ -14,7 +14,7 @@
     <div class="curtain-center">
       <div class="curtain-cube"></div>
       <span class="curtain-title">BrainQuest</span>
-      <span class="curtain-sub">U26CS381 &middot; 400-Prompt Question Bank</span>
+      <span class="curtain-sub">U26CS381 &middot; 600-Prompt Question Bank</span>
       <div class="curtain-line"><span></span></div>
     </div>
   </div>
@@ -35,6 +35,13 @@
         <a href="#analytics">Analytics</a>
         <a href="#quiz-workspace">Assessment</a>
         <span id="header-badge" class="header-badge hidden" aria-live="polite"></span>
+        <div id="account-controls" class="account-controls">
+          <a id="login-link" href="login.html" class="btn btn-secondary btn-sm">Sign In</a>
+          <div id="user-pill" class="user-pill hidden">
+            <span id="user-label" class="user-label"></span>
+            <button id="logout-btn" type="button" class="link-btn">Sign Out</button>
+          </div>
+        </div>
       </nav>
     </div>
   </header>
@@ -47,8 +54,8 @@
           <p class="eyebrow">U26CS381 &middot; FrontEnd Technologies</p>
           <h1 class="hero-title-anim">Structured technical quizzes, built with quiet precision.</h1>
           <p class="lead">
-            400 curated prompts across HTML5, CSS3, JavaScript, and Git &mdash; tiered from
-            Primer to Hard, with live performance telemetry and score trend graphs.
+            600 curated prompts across HTML5, CSS3, JavaScript, and Git &mdash; tiered from
+            Primer to Hard, with 30-second timers, skip controls, and account-synced graphs.
           </p>
           <div class="hero-cta">
             <a href="#quiz-workspace" class="btn btn-primary">Start Assessment</a>
@@ -61,18 +68,22 @@
             <div class="orb-ring ring-outer"></div>
             <div class="orb-ring ring-inner"></div>
             <div class="cube-3d" id="hero-cube">
-              <div class="cube-face face-front"><span>400</span></div>
+              <div class="cube-face face-front"><span>600</span></div>
               <div class="cube-face face-back"><span>04</span></div>
-              <div class="cube-face face-right"><span>06</span></div>
+              <div class="cube-face face-right"><span>30s</span></div>
               <div class="cube-face face-left"><span>DOM</span></div>
               <div class="cube-face face-top"></div>
               <div class="cube-face face-bottom"></div>
             </div>
             <div class="floating-card card-a">
               <span class="mono-label">QUESTION BANK</span>
-              <strong>400 Prompts</strong>
+              <strong>600 Prompts</strong>
             </div>
             <div class="floating-card card-b">
+              <span class="mono-label">TIMED MODE</span>
+              <strong>30s / Question</strong>
+            </div>
+            <div class="floating-card card-c">
               <span class="mono-label">DIFFICULTY TIERS</span>
               <strong>Primer &rarr; Hard</strong>
             </div>
@@ -93,9 +104,9 @@
           <article class="pillar-card tilt-card" data-reveal>
             <div class="tilt-inner">
               <span class="pillar-index">01</span>
-              <h3>100 Prompts Per Track</h3>
+              <h3>150 Prompts Per Track</h3>
               <p>
-                Four dedicated FrontEnd Technologies tracks, each containing 100 distinct
+                Four dedicated FrontEnd Technologies tracks, each containing 150 distinct
                 questions stored in structured JavaScript arrays.
               </p>
             </div>
@@ -230,7 +241,7 @@
             </div>
 
             <div class="screen-intro">
-              <h3 id="topic-heading">Select a Track (100 Prompts Each)</h3>
+              <h3 id="topic-heading">Select a Track (150 Prompts Each)</h3>
               <p id="topic-subcopy">Move your cursor over any track card for 3D depth, then click to begin.</p>
             </div>
 
@@ -246,7 +257,10 @@
                 <span id="question-counter" class="question-counter">Question 1 of 10</span>
                 <span id="question-tier-badge" class="tier-badge">Primer</span>
               </div>
-              <span id="live-score" class="live-score">Score: 0</span>
+              <div class="quiz-meta-right">
+                <span id="question-timer" class="question-timer" aria-live="polite">30s</span>
+                <span id="live-score" class="live-score">Score: 0</span>
+              </div>
             </div>
 
             <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
@@ -264,7 +278,10 @@
 
             <div class="quiz-actions">
               <button id="quit-btn" type="button" class="btn btn-ghost">Change Track</button>
-              <button id="next-btn" type="button" class="btn btn-primary" disabled>Next Question</button>
+              <div class="quiz-actions-right">
+                <button id="skip-btn" type="button" class="btn btn-secondary">Skip Question</button>
+                <button id="next-btn" type="button" class="btn btn-primary" disabled>Next Question</button>
+              </div>
             </div>
           </section>
 
@@ -277,7 +294,7 @@
               </div>
               <h3 id="result-heading">Assessment Complete</h3>
               <p id="result-message" class="result-message"></p>
-              <div class="result-stats">
+              <div class="result-stats result-stats-4">
                 <div class="stat-box">
                   <span class="stat-value" id="stat-correct">0</span>
                   <span class="stat-name">Correct</span>
@@ -285,6 +302,10 @@
                 <div class="stat-box">
                   <span class="stat-value" id="stat-wrong">0</span>
                   <span class="stat-name">Incorrect</span>
+                </div>
+                <div class="stat-box">
+                  <span class="stat-value" id="stat-skipped">0</span>
+                  <span class="stat-name">Skipped</span>
                 </div>
                 <div class="stat-box">
                   <span class="stat-value" id="stat-total">0</span>
