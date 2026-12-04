@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BrainQuest – Interactive Quiz System</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">⚡</span>
+        <div>
+          <h1>BrainQuest</h1>
+          <p class="brand-subtitle">Interactive Quiz System</p>
+        </div>
+      </div>
+      <div id="header-badge" class="header-badge hidden" aria-live="polite"></div>
+    </header>
+
+    <main class="main-card">
+      <!-- Screen 1: Topic Selection -->
+      <section id="topic-screen" class="screen active" aria-labelledby="topic-heading">
+        <div class="hero-text">
+          <span class="pill">ShadowCode 2026</span>
+          <h2 id="topic-heading">Choose a Topic to Begin</h2>
+          <p>
+            Select any category below and answer 5 curated questions one by one.
+            Track your progress and review your final score at the end.
+          </p>
+        </div>
+
+        <div id="topic-grid" class="topic-grid" role="list">
+          <!-- Topic cards injected dynamically from JS arrays -->
+        </div>
+      </section>
+
+      <!-- Screen 2: Active Quiz -->
+      <section id="quiz-screen" class="screen hidden" aria-labelledby="question-text">
+        <div class="quiz-topbar">
+          <span id="question-counter" class="question-counter">Question 1 of 5</span>
+          <span id="live-score" class="live-score">Score: 0</span>
+        </div>
+
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+
+        <article class="question-block">
+          <h2 id="question-text" class="question-text"></h2>
+          <div id="options-list" class="options-list" role="radiogroup" aria-labelledby="question-text">
+            <!-- Option buttons injected dynamically -->
+          </div>
+        </article>
+
+        <div id="feedback-banner" class="feedback-banner hidden" aria-live="polite"></div>
+
+        <div class="quiz-actions">
+          <button id="quit-btn" type="button" class="btn btn-ghost">Change Topic</button>
+          <button id="next-btn" type="button" class="btn btn-primary" disabled>Next Question</button>
+        </div>
+      </section>
+
+      <!-- Screen 3: Final Score & Review -->
+      <section id="result-screen" class="screen hidden" aria-labelledby="result-heading">
+        <div class="result-summary">
+          <div id="score-ring" class="score-ring">
+            <span id="score-percentage" class="score-percentage">0%</span>
+            <span class="score-label">Accuracy</span>
+          </div>
+          <h2 id="result-heading">Quiz Complete!</h2>
+          <p id="result-message" class="result-message"></p>
+          <div class="result-stats">
+            <div class="stat-box">
+              <span class="stat-value" id="stat-correct">0</span>
+              <span class="stat-name">Correct</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-value" id="stat-wrong">0</span>
+              <span class="stat-name">Incorrect</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-value" id="stat-total">0</span>
+              <span class="stat-name">Total</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="review-section">
+          <h3>Answer Review</h3>
+          <ul id="review-list" class="review-list">
+            <!-- Review items injected dynamically -->
+          </ul>
+        </div>
+
+        <div class="result-actions">
+          <button id="retry-btn" type="button" class="btn btn-secondary">Retake Topic</button>
+          <button id="home-btn" type="button" class="btn btn-primary">Choose Another Topic</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p>BrainQuest &bull; Built with HTML5, CSS3 &amp; Vanilla JavaScript</p>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
